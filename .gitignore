@@ -1,0 +1,11 @@
+
+# Hide database credentials
+db.php
+
+# Hide private environment files
+.env
+.env.*
+
+# Hide backup and temporary files
+*.bak
+*.log

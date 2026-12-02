@@ -1,0 +1,26 @@
+<?php
+include '../db.php';
+include '../auth.php';
+
+require_permission_json('view_logs');
+
+if ($_SERVER["REQUEST_METHOD"] !== "POST" || !isset($_POST['visit_id'])) {
+    echo json_encode(["success" => false, "message" => "Invalid request."]);
+    exit();
+}
+
+$visit_id = (int) $_POST['visit_id'];
+$action   = isset($_POST['action']) && $_POST['action'] === 'restore' ? 'restore' : 'archive';
+
+$sql = $action === 'restore'
+    ? "UPDATE visits SET deleted_at = NULL WHERE id = ?"
+    : "UPDATE visits SET deleted_at = NOW() WHERE id = ?";
+$stmt = mysqli_prepare($conn, $sql);
+mysqli_stmt_bind_param($stmt, "i", $visit_id);
+
+if (mysqli_stmt_execute($stmt)) {
+    echo json_encode(["success" => true]);
+} else {
+    echo json_encode(["success" => false, "message" => "Could not update this record."]);
+}
+?>
