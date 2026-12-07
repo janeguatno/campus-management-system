@@ -29,6 +29,9 @@ $q = "tab=$tab" . ($showArchived ? "&archived=1" : "");
     <div class="navbar">
         <div class="brand">SLSU Visitor Log — Admin</div>
         <div class="nav-links">
+            <a href="../guard/dashboard.php">Dashboard</a>
+            <a href="../guard/logs.php">Logs</a>
+            <a href="../guard/scan.php">Scan QR</a>
             <a href="users.php" class="active">Manage Users</a>
             <span style="color:#cfd6e4; font-size:12px;"><?php echo htmlspecialchars($_SESSION['staff_name']); ?></span>
             <a href="../logout.php" class="logout-btn">Logout</a>

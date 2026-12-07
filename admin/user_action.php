@@ -41,7 +41,10 @@ if ($type === 'staff') {
     $username = trim($_POST['username'] ?? '');
     $role     = $_POST['role'] ?? '';
     if ($username === '') { fail("Username is required."); }
-    if (!in_array($role, ['admin', 'guard'], true)) { fail("Please choose a role."); }
+    if (!in_array($role, ['admin', 'guard'], true)) 
+    { 
+        fail("Please choose a role."); 
+    }
     if ($id === (int)$_SESSION['staff_id'] && $action === 'edit' && $role !== $_SESSION['role']) {
         fail("You cannot change your own role.");
     }
