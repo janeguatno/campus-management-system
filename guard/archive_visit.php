@@ -2,7 +2,7 @@
 include '../db.php';
 include '../auth.php';
 
-require_permission_json('view_logs');
+require_permission_json('archive_visits');
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST" || !isset($_POST['visit_id'])) {
     echo json_encode(["success" => false, "message" => "Invalid request."]);

@@ -4,7 +4,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 $ROLE_PERMISSIONS = [
-    'admin'   => ['manage_users', 'view_logs', 'scan', 'view_dashboard'],
+    'admin'   => ['manage_users', 'view_logs', 'scan', 'view_dashboard', 'archive_visits'],
     'guard'   => ['view_logs', 'scan', 'view_dashboard'],
     'visitor' => ['own_visits'],
 ];
