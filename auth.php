@@ -41,6 +41,25 @@ function require_permission_json($permission) {
         exit();
     }
 }
+
+// Date only: "Dec. 10, 2026"
+function fmt_date($value) {
+    if (!$value) return '—';
+    $ts = strtotime($value);
+    if ($ts === false) return htmlspecialchars((string)$value);
+    $month = date('M', $ts);
+    $dot = ($month === 'May') ? '' : '.';
+    return $month . $dot . ' ' . date('j, Y', $ts);
+}
+
+// Time only, 12-hour, no seconds: "7:00 AM"
+function fmt_time($value) {
+    if (!$value) return '—';
+    $ts = strtotime($value);
+    if ($ts === false) return htmlspecialchars((string)$value);
+    return date('g:i A', $ts);
+}
+
 function purpose_label($purpose, $purposeOther) {
     if ($purpose === 'Other' && trim((string)$purposeOther) !== '') {
         return 'Other: ' . $purposeOther;

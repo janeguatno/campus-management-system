@@ -61,7 +61,7 @@ $new_qr = isset($_GET['new_qr']) ? $_GET['new_qr'] : null;
                 <?php if (mysqli_num_rows($result) > 0) : ?>
                     <?php while ($row = mysqli_fetch_assoc($result)) : ?>
                         <tr>
-                            <td><?php echo htmlspecialchars($row['visit_date']); ?></td>
+                            <td><?php echo fmt_date($row['visit_date']); ?></td>
                             <td><?php echo htmlspecialchars(purpose_label($row['purpose'], $row['purpose_other'])); ?></td>
                             <td>
                                 <?php
@@ -70,15 +70,15 @@ $new_qr = isset($_GET['new_qr']) ? $_GET['new_qr'] : null;
                                 ?>
                                 <span class="badge <?php echo $statusClass; ?>"><?php echo $statusLabel; ?></span>
                             </td>
-                            <td><?php echo $row['time_in'] ? htmlspecialchars($row['time_in']) : '—'; ?></td>
-                            <td><?php echo $row['time_out'] ? htmlspecialchars($row['time_out']) : '—'; ?></td>
+                            <td><?php echo fmt_time($row['time_in']); ?></td>
+                            <td><?php echo fmt_time($row['time_out']); ?></td>
                             <td>
                                 <img class="qr-thumb view-qr"
                                      src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=<?php echo urlencode($row['qr_code']); ?>"
                                      alt="QR Code" title="Click to view / print"
                                      data-qr="<?php echo htmlspecialchars($row['qr_code']); ?>"
                                      data-title="<?php echo htmlspecialchars(purpose_label($row['purpose'], $row['purpose_other'])); ?>"
-                                     data-sub="Show this to the guard at the gate. — <?php echo htmlspecialchars($row['visit_date']); ?>">
+                                     data-sub="Show this to the guard at the gate. — <?php echo htmlspecialchars(fmt_date($row['visit_date'])); ?>">
                             </td>
                         </tr>
                     <?php endwhile; ?>
@@ -119,8 +119,7 @@ $new_qr = isset($_GET['new_qr']) ? $_GET['new_qr'] : null;
         document.getElementById('closeAddVisit').addEventListener('click', function () {
             document.getElementById('addVisitModal').classList.remove('active');
         });
-
-        // "Other" -> show + require the "please specify" box
+        
         const purposeSelect = document.getElementById('purposeSelect');
         const purposeOther  = document.getElementById('purposeOther');
         purposeSelect.addEventListener('change', function () {

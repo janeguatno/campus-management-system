@@ -74,7 +74,7 @@ $avg = $range['avg_minutes'] !== null ? round($range['avg_minutes']) . ' min' : 
                 <button type="button" class="btn-small btn-secondary" onclick="window.print()">Print report</button>
             </form>
 
-            <h3 class="section-title">Report: <?php echo htmlspecialchars($from); ?> to <?php echo htmlspecialchars($to); ?></h3>
+            <h3 class="section-title">Report: <?php echo fmt_date($from); ?> to <?php echo fmt_date($to); ?></h3>
 
             <div class="stat-grid">
                 <div class="stat"><div class="stat-num"><?php echo (int)$range['total']; ?></div><div class="stat-label">Total visits</div></div>
@@ -104,7 +104,7 @@ $avg = $range['avg_minutes'] !== null ? round($range['avg_minutes']) . ' min' : 
                     <?php endif; ?>
                     <?php foreach (array_slice($days, 0, 10) as $d): ?>
                         <div class="hbar-row">
-                            <span class="hbar-label"><?php echo htmlspecialchars($d['visit_date']); ?></span>
+                            <span class="hbar-label"><?php echo fmt_date($d['visit_date']); ?></span>
                             <span class="hbar-track"><span class="hbar-fill hbar-navy" style="width:<?php echo round($d['total'] / $maxDay * 100); ?>%"></span></span>
                             <span class="hbar-val"><?php echo (int)$d['total']; ?></span>
                         </div>
@@ -117,7 +117,7 @@ $avg = $range['avg_minutes'] !== null ? round($range['avg_minutes']) . ' min' : 
                 <tr><th>Date</th><th>Total</th><th>Pending</th><th>Checked in</th><th>Checked out</th></tr>
                 <?php if ($days): foreach ($days as $d): ?>
                     <tr>
-                        <td><?php echo htmlspecialchars($d['visit_date']); ?></td>
+                        <td><?php echo fmt_date($d['visit_date']); ?></td>
                         <td><?php echo (int)$d['total']; ?></td>
                         <td><?php echo (int)$d['pending']; ?></td>
                         <td><?php echo (int)$d['checked_in']; ?></td>

@@ -1,4 +1,3 @@
-
 <?php
 include '../db.php';
 include '../auth.php';
@@ -9,7 +8,6 @@ $activePage = 'logs';
 
 $showArchived = isset($_GET['archived']) && $_GET['archived'] === '1';
 
-// Prevent guards from accessing archived logs
 if ($showArchived && !can('archive_visits')) {
     header("Location: logs.php");
     exit();
@@ -141,7 +139,7 @@ $totalVisits = mysqli_num_rows($result);
                             </td>
 
                             <td>
-                                <?php echo htmlspecialchars($row['visit_date']); ?>
+                                <?php echo fmt_date($row['visit_date']); ?>
                             </td>
 
                             <td>
@@ -156,18 +154,10 @@ $totalVisits = mysqli_num_rows($result);
                             </td>
 
                             <td>
-                                <?php
-                                echo $row['time_in']
-                                    ? htmlspecialchars($row['time_in'])
-                                    : '—';
-                                ?>
+                                <?php echo fmt_time($row['time_in']); ?>
                             </td>
                             <td>
-                                <?php
-                                echo $row['time_out']
-                                    ? htmlspecialchars($row['time_out'])
-                                    : '—';
-                                ?>
+                                <?php echo fmt_time($row['time_out']); ?>
                             </td>
                             <td>
                                 <img
@@ -177,7 +167,7 @@ $totalVisits = mysqli_num_rows($result);
                                     title="Click to view / print"
                                     data-qr="<?php echo htmlspecialchars($row['qr_code']); ?>"
                                     data-title="<?php echo htmlspecialchars($row['full_name']); ?>"
-                                    data-sub="<?php echo htmlspecialchars($purposeText . ' — ' . $row['visit_date']); ?>"
+                                    data-sub="<?php echo htmlspecialchars($purposeText . ' — ' . fmt_date($row['visit_date'])); ?>"
                                 >
                             </td>
                         </tr>
