@@ -1,4 +1,5 @@
 <?php
+include '../db.php';
 include '../auth.php';
 require_permission('scan');
 $activePage = 'scan';
@@ -34,7 +35,8 @@ $activePage = 'scan';
         </div>
     </div>
 
-    <script src="scan.js" defer></script>
+    <script>const CSRF_TOKEN = <?php echo json_encode(csrf_token()); ?>;</script>
+<script src="scan.js" defer></script>
 
 </body>
 </html>

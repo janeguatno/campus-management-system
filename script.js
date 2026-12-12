@@ -56,11 +56,12 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
     function showFormMessage(form, message) {
-        const existingMsg = form.parentElement.querySelector(".js-error");
-        if (existingMsg) {
-            existingMsg.remove();
+        if (typeof Swal !== "undefined") {
+            Swal.fire({ icon: "error", title: "Please check your information", text: message, confirmButtonColor: "#14203a" });
+            return;
         }
-
+        const existingMsg = form.parentElement.querySelector(".js-error");
+        if (existingMsg) existingMsg.remove();
         const msgDiv = document.createElement("div");
         msgDiv.className = "error js-error";
         msgDiv.textContent = message;

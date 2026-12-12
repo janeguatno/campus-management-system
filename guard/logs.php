@@ -43,7 +43,8 @@ $totalVisits = mysqli_num_rows($result);
 
     <script src="../script.js?v=<?php echo filemtime(__DIR__ . '/../script.js'); ?>" defer></script>
 
-    <script src="../qr_modal.js" defer></script>
+    <script>const CSRF_TOKEN = <?php echo json_encode(csrf_token()); ?>;</script>
+<script src="../qr_modal.js" defer></script>
 </head>
 
 <body>

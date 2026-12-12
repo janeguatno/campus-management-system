@@ -9,8 +9,8 @@ list($from, $to) = report_range();
 
 $live = mysqli_fetch_assoc(mysqli_query($conn,
     "SELECT SUM(visit_date = CURDATE()) AS today,
-            SUM(status = 'checked-in')  AS inside_now,
-            SUM(status = 'pending')     AS pending_now
+            SUM(status = 'checked-in' AND visit_date=CURDATE()) AS inside_now,
+            SUM(status = 'pending' AND visit_date=CURDATE()) AS pending_now
      FROM visits WHERE deleted_at IS NULL"));
 
 $stmt = mysqli_prepare($conn,

@@ -20,7 +20,7 @@ document.addEventListener("DOMContentLoaded", function () {
         fetch("scan_handler.php", {
             method: "POST",
             headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: "qr_code=" + encodeURIComponent(decodedText)
+            body: "qr_code=" + encodeURIComponent(decodedText) + "&csrf_token=" + encodeURIComponent(CSRF_TOKEN)
         })
         .then(function (response) {
             return response.json();

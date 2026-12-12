@@ -78,7 +78,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 fetch("archive_visit.php", {
                     method: "POST",
                     headers: { "Content-Type": "application/x-www-form-urlencoded" },
-                    body: "action=archive&visit_id=" + encodeURIComponent(visitId)
+                    body: "action=archive&visit_id=" + encodeURIComponent(visitId) + "&csrf_token=" + encodeURIComponent(CSRF_TOKEN)
                 })
                 .then(function (response) {
                     return response.json();

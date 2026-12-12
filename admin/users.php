@@ -5,12 +5,20 @@ require_permission('manage_users');
 
 $tab          = (isset($_GET['tab']) && $_GET['tab'] === 'visitors') ? 'visitors' : 'staff';
 $showArchived = isset($_GET['archived']) && $_GET['archived'] === '1';
-$cond         = $showArchived ? "deleted_at IS NOT NULL" : "deleted_at IS NULL";
+$cond         = $showArchived ? "users.deleted_at IS NOT NULL" : "users.deleted_at IS NULL";
 
 if ($tab === 'staff') {
-    $rows = mysqli_fetch_all(mysqli_query($conn, "SELECT id, full_name, username, email, role FROM admins WHERE $cond ORDER BY full_name"), MYSQLI_ASSOC);
+    $rows = mysqli_fetch_all(mysqli_query($conn,
+        "SELECT admins.id, users.full_name, users.username, users.email, admins.role
+         FROM admins
+         JOIN users ON users.id = admins.user_id
+         WHERE $cond ORDER BY users.full_name"), MYSQLI_ASSOC);
 } else {
-    $rows = mysqli_fetch_all(mysqli_query($conn, "SELECT id, full_name, email, contact_number FROM users WHERE $cond ORDER BY full_name"), MYSQLI_ASSOC);
+    $rows = mysqli_fetch_all(mysqli_query($conn,
+        "SELECT users.id, users.full_name, users.email, users.contact_number
+         FROM users
+         WHERE $cond AND users.id NOT IN (SELECT user_id FROM admins)
+         ORDER BY users.full_name"), MYSQLI_ASSOC);
 }
 $q = "tab=$tab" . ($showArchived ? "&archived=1" : "");
 ?>
@@ -119,6 +127,7 @@ $q = "tab=$tab" . ($showArchived ? "&archived=1" : "");
 
 <script>
 const TYPE = <?php echo json_encode($tab === 'staff' ? 'staff' : 'visitor'); ?>;
+const CSRF_TOKEN = <?php echo json_encode(csrf_token()); ?>;
 const modal = document.getElementById('userModal');
 const form  = document.getElementById('userForm');
 let mode = 'add', editId = 0;
@@ -149,7 +158,7 @@ if (cn) cn.addEventListener('input', () => { cn.value = cn.value.replace(/[^0-9]
 form.addEventListener('submit', function (e) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(form).entries());
-    data.action = mode; data.type = TYPE; data.id = editId;
+    data.action = mode; data.type = TYPE; data.id = editId; data.csrf_token = CSRF_TOKEN;
     post(data).then(res => {
         if (res.success) {
             Swal.fire({icon: 'success', title: 'Saved', timer: 1200, showConfirmButton: false}).then(() => location.reload());
@@ -172,7 +181,7 @@ document.querySelectorAll('[data-act]').forEach(btn => {
             confirmButtonColor: '#14203a', cancelButtonColor: '#7a2b31'
         }).then(r => {
             if (!r.isConfirmed) return;
-            post({action: act, type: TYPE, id: this.dataset.id}).then(res => {
+            post({action: act, type: TYPE, id: this.dataset.id, csrf_token: CSRF_TOKEN}).then(res => {
                 if (res.success) location.reload();
                 else Swal.fire({icon: 'error', title: 'Error', text: res.message, confirmButtonColor: '#14203a'});
             });

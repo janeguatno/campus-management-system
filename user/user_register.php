@@ -1,10 +1,12 @@
 <?php
 include '../db.php';
+include '../auth.php';
 
 $error = "";
 $success = "";
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    verify_csrf();
 
     $full_name = trim($_POST['full_name']);
     $email = trim($_POST['email']);
@@ -66,6 +68,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <?php if ($success): ?><div class="success"><?php echo htmlspecialchars($success); ?> Redirecting to login...</div><?php endif; ?>
 
         <form method="POST" action="user_register.php" class="validate-form" id="registerForm" novalidate>
+<?php echo csrf_field(); ?>
             <input type="text" name="full_name" placeholder="Full Name" required
                    value="<?php echo (!$success && isset($_POST['full_name'])) ? htmlspecialchars($_POST['full_name']) : ''; ?>">
             <input type="email" name="email" placeholder="Email Address" required
@@ -74,7 +77,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                    maxlength="11" inputmode="numeric" required
                    value="<?php echo (!$success && isset($_POST['contact_number'])) ? htmlspecialchars($_POST['contact_number']) : ''; ?>">
             <input type="password" name="password" placeholder="Password" class="toggle-password" required
-                   value="<?php echo ($error && isset($_POST['password'])) ? htmlspecialchars($_POST['password']) : ''; ?>">
+                   >
             <button type="submit">Register</button>
         </form>
 
