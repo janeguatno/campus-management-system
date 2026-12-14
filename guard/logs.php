@@ -1,3 +1,4 @@
+
 <?php
 include '../db.php';
 include '../auth.php';
@@ -19,7 +20,13 @@ $where = $showArchived
 
 $sql = "SELECT visits.id, visits.purpose, visits.purpose_other, visits.visit_date, visits.qr_code,
                visits.status, visits.time_in, visits.time_out,
-               users.full_name, users.contact_number
+               users.full_name, users.contact_number,
+               CASE
+                   WHEN visits.status = 'checked-in'
+                   AND visits.time_in IS NOT NULL
+                   THEN TIMESTAMPDIFF(MINUTE, visits.time_in, NOW())
+                   ELSE 0
+               END AS stay_minutes
         FROM visits
         JOIN users ON users.id = visits.user_id
         WHERE $where
@@ -31,6 +38,7 @@ $totalVisits = mysqli_num_rows($result);
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -43,8 +51,33 @@ $totalVisits = mysqli_num_rows($result);
 
     <script src="../script.js?v=<?php echo filemtime(__DIR__ . '/../script.js'); ?>" defer></script>
 
-    <script>const CSRF_TOKEN = <?php echo json_encode(csrf_token()); ?>;</script>
-<script src="../qr_modal.js" defer></script>
+    <script>
+        const CSRF_TOKEN = <?php echo json_encode(csrf_token()); ?>;
+    </script>
+
+    <script src="../qr_modal.js" defer></script>
+
+    <style>
+        .long-stay-badge {
+            display: inline-block;
+            background: #fff0f0;
+            color: #b42318;
+            border: 1px solid #f5b7b1;
+            padding: 5px 9px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-top: 6px;
+        }
+
+        .stay-duration {
+            display: block;
+            color: #b42318;
+            font-size: 11px;
+            margin-top: 4px;
+            font-weight: 600;
+        }
+    </style>
 </head>
 
 <body>
@@ -123,6 +156,14 @@ $totalVisits = mysqli_num_rows($result);
                             $row['purpose'],
                             $row['purpose_other']
                         );
+
+                        $isLongStay = (
+                            $row['status'] === 'checked-in' &&
+                            (int) $row['stay_minutes'] >= 120
+                        );
+
+                        $stayHours = floor((int) $row['stay_minutes'] / 60);
+                        $stayRemainder = (int) $row['stay_minutes'] % 60;
                         ?>
 
                         <tr data-id="<?php echo $row['id']; ?>">
@@ -144,6 +185,7 @@ $totalVisits = mysqli_num_rows($result);
                             </td>
 
                             <td>
+
                                 <?php
                                 $statusClass = "badge-" . $row['status'];
                                 $statusLabel = ucwords(str_replace('-', ' ', $row['status']));
@@ -152,15 +194,33 @@ $totalVisits = mysqli_num_rows($result);
                                 <span class="badge <?php echo htmlspecialchars($statusClass); ?>">
                                     <?php echo htmlspecialchars($statusLabel); ?>
                                 </span>
+
+                                <?php if ($isLongStay): ?>
+
+                                    <br>
+
+                                    <span class="long-stay-badge">
+                                        LONG STAY
+                                    </span>
+
+                                    <span class="stay-duration">
+                                        <?php echo $stayHours; ?>h <?php echo $stayRemainder; ?>m
+                                    </span>
+
+                                <?php endif; ?>
+
                             </td>
 
                             <td>
                                 <?php echo fmt_time($row['time_in']); ?>
                             </td>
+
                             <td>
                                 <?php echo fmt_time($row['time_out']); ?>
                             </td>
+
                             <td>
+
                                 <img
                                     class="qr-thumb view-qr"
                                     src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=<?php echo urlencode($row['qr_code']); ?>"
@@ -170,13 +230,18 @@ $totalVisits = mysqli_num_rows($result);
                                     data-title="<?php echo htmlspecialchars($row['full_name']); ?>"
                                     data-sub="<?php echo htmlspecialchars($purposeText . ' — ' . fmt_date($row['visit_date'])); ?>"
                                 >
+
                             </td>
+
                         </tr>
+
                     <?php endwhile; ?>
+
                 <?php else: ?>
 
                     <tr>
                         <td colspan="8">
+
                             <div class="empty-state">
                                 <?php
                                 echo $showArchived
@@ -184,12 +249,18 @@ $totalVisits = mysqli_num_rows($result);
                                     : 'No visitor logs yet.';
                                 ?>
                             </div>
+
                         </td>
                     </tr>
+
                 <?php endif; ?>
+
             </table>
+
         </div>
     </div>
+
     <script src="logs.js" defer></script>
+
 </body>
 </html>
